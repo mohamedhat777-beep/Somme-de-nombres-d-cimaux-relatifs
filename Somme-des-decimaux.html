@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Somme de deux nombres décimaux relatifs</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --pos-color: #10b981;
+            --pos-light: #d1fae5;
+            --neg-color: #ef4444;
+            --neg-light: #fee2e2;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --result-color: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Section de contrôle */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        .number-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .number-box.positive {
+            border-color: var(--pos-color);
+            background-color: #f0fdf4;
+        }
+
+        .number-box.negative {
+            border-color: var(--neg-color);
+            background-color: #fef2f2;
+        }
+
+        .number-box label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="number"] {
+            width: 110px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .operator {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .result-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border-radius: 12px;
+            background: #f5f3ff;
+            border: 2px dashed var(--result-color);
+        }
+
+        .result-box label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--result-color);
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--result-color);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Boutons d'action et pré-réglages */
+        .actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .presets span {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-preset {
+            background: #f1f5f9;
+            color: var(--text-main);
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-preset:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Zone d'animation SVG */
+        .canvas-container {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        svg {
+            width: 100%;
+            height: 270px;
+            display: block;
+            user-select: none;
+        }
+
+        /* Explication pédagogique dynamique */
+        .explanation-panel {
+            background: #f8fafc;
+            border-left: 5px solid var(--primary);
+            padding: 18px 22px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .step-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+
+        .explanation-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        .rule-summary {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #92400e;
+        }
+
+        /* Légende */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Mode Défi */
+        .quiz-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #eff6ff;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 1px solid #bfdbfe;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .quiz-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Visualiser la somme de deux nombres décimaux relatifs</h1>
+        <p>Observe les déplacements sur la droite graduée : <strong>+</strong> avance vers la droite, <strong>−</strong> recule vers la gauche.</p>
+    </header>
+
+    <!-- Carte principale -->
+    <div class="card">
+        <div class="controls-grid">
+            <!-- Nombre A -->
+            <div class="number-box" id="boxA">
+                <label for="inputA">1er nombre (Départ)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="inputA" value="-3.5" step="0.5" min="-10" max="10">
+                </div>
+            </div>
+
+            <div class="operator">+</div>
+
+            <!-- Nombre B -->
+            <div class="number-box" id="boxB">
+                <label for="inputB">2ème nombre (Déplacement)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="inputB" value="6.0" step="0.5" min="-10" max="10">
+                </div>
+            </div>
+
+            <div class="operator">=</div>
+
+            <!-- Résultat -->
+            <div class="result-box">
+                <label>Somme (Arrivée)</label>
+                <div class="result-value" id="resultDisplay">?</div>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <div class="presets">
+                <span>Exemples :</span>
+                <button class="btn-preset" onclick="setExample(2.5, 4)">(+2,5) + (+4)</button>
+                <button class="btn-preset" onclick="setExample(-2, -3.5)">(−2) + (−3,5)</button>
+                <button class="btn-preset" onclick="setExample(-4.5, 7)">(−4,5) + (+7)</button>
+                <button class="btn-preset" onclick="setExample(3.5, -6)">(+3,5) + (−6)</button>
+            </div>
+            <button class="btn-primary" id="animateBtn" onclick="startAnimation()">
+                <span>▶ Lancer l'animation</span>
+            </button>
+        </div>
+
+        <!-- Droite graduée SVG -->
+        <div class="canvas-container">
+            <svg id="numberLineSvg" viewBox="0 0 900 270">
+                <defs>
+                    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#10b981" />
+                    </marker>
+                    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#ef4444" />
+                    </marker>
+                </defs>
+                <!-- Calques SVG -->
+                <g id="gridLayer"></g>
+                <g id="arrowsLayer"></g>
+                <g id="markerLayer"></g>
+            </svg>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><span class="dot" style="background: #10b981;"></span> Nombre positif (vers la droite →)</div>
+            <div class="legend-item"><span class="dot" style="background: #ef4444;"></span> Nombre négatif (vers la gauche ←)</div>
+            <div class="legend-item"><span class="dot" style="background: #8b5cf6;"></span> Position finale (Somme)</div>
+        </div>
+    </div>
+
+    <!-- Panneau d'explication -->
+    <div class="card">
+        <div class="explanation-panel" id="explanationPanel">
+            <span class="step-badge" id="stepBadge">Prêt</span>
+            <div class="explanation-text" id="explanationText">
+                Choisis deux nombres ci-dessus puis clique sur <strong>Lancer l'animation</strong> pour voir comment fonctionne leur addition.
+            </div>
+            <div class="rule-summary" id="ruleSummary">
+                <strong>Rappel de la règle :</strong><br>
+                • <strong>Même signe :</strong> On garde le signe commun et on <em>additionne</em> les distances à zéro.<br>
+                • <strong>Signes contraires :</strong> On prend le signe du nombre le plus éloigné de zéro et on <em>soustrait</em> les distances à zéro.
+            </div>
+        </div>
+    </div>
+
+    <!-- Mode Entraînement rapide -->
+    <div class="quiz-bar">
+        <div>
+            <strong>🎯 Mode Défi :</strong> Teste ta compréhension avec un calcul aléatoire !
+        </div>
+        <div class="quiz-controls">
+            <button class="btn-preset" style="background: white;" onclick="generateChallenge()">Nouveau défi</button>
+            <input type="number" id="quizAnswer" placeholder="Réponse..." step="0.1" style="width: 110px; font-size: 1rem; padding: 6px;">
+            <button class="btn-primary" style="padding: 8px 16px; font-size: 0.9rem;" onclick="checkChallenge()">Vérifier</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const svg = document.getElementById('numberLineSvg');
+    const gridLayer = document.getElementById('gridLayer');
+    const arrowsLayer = document.getElementById('arrowsLayer');
+    const markerLayer = document.getElementById('markerLayer');
+
+    const inputA = document.getElementById('inputA');
+    const inputB = document.getElementById('inputB');
+    const boxA = document.getElementById('boxA');
+    const boxB = document.getElementById('boxB');
+    const resultDisplay = document.getElementById('resultDisplay');
+    const stepBadge = document.getElementById('stepBadge');
+    const explanationText = document.getElementById('explanationText');
+    const ruleSummary = document.getElementById('ruleSummary');
+
+    let minVal = -10;
+    let maxVal = 10;
+    const svgWidth = 900;
+    const marginX = 50;
+    const axisY = 195;
+    let animationFrameId = null;
+
+    // Formate un nombre à la française avec signe explicite si demandé
+    function formatNum(n, forceSign = false) {
+        const rounded = Math.round(n * 100) / 100;
+        let str = rounded.toString().replace('.', ',');
+        if (rounded > 0 && forceSign) return '+' + str;
+        if (rounded < 0) return str.replace('-', '−');
+        return str;
+    }
+
+    // Met à jour la couleur des boîtes d'entrée
+    function updateBoxStyles() {
+        const a = parseFloat(inputA.value) || 0;
+        const b = parseFloat(inputB.value) || 0;
+
+        boxA.className = 'number-box ' + (a > 0 ? 'positive' : (a < 0 ? 'negative' : ''));
+        boxB.className = 'number-box ' + (b > 0 ? 'positive' : (b < 0 ? 'negative' : ''));
+    }
+
+    // Calcule l'échelle dynamique selon les valeurs choisies
+    function computeScale(a, b) {
+        const sum = Math.round((a + b) * 100) / 100;
+        const extreme = Math.max(10, Math.ceil(Math.max(Math.abs(a), Math.abs(sum)) + 1));
+        minVal = -extreme;
+        maxVal = extreme;
+    }
+
+    function valToX(val) {
+        const usableWidth = svgWidth - 2 * marginX;
+        return marginX + ((val - minVal) / (maxVal - minVal)) * usableWidth;
+    }
+
+    // Dessine la droite graduée
+    function drawNumberLine() {
+        gridLayer.innerHTML = '';
+
+        // Ligne principale
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', marginX - 20);
+        line.setAttribute('y1', axisY);
+        line.setAttribute('x2', svgWidth - marginX + 20);
+        line.setAttribute('y2', axisY);
+        line.setAttribute('stroke', '#334155');
+        line.setAttribute('stroke-width', '3');
+        gridLayer.appendChild(line);
+
+        // Graduations entières et demi-unités
+        for (let v = minVal; v <= maxVal; v += 0.5) {
+            const x = valToX(v);
+            const isInteger = Number.isInteger(v);
+            const isZero = v === 0;
+
+            const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            tick.setAttribute('x1', x);
+            tick.setAttribute('x2', x);
+            tick.setAttribute('y1', axisY - (isZero ? 14 : (isInteger ? 9 : 5)));
+            tick.setAttribute('y2', axisY + (isZero ? 14 : (isInteger ? 9 : 5)));
+            tick.setAttribute('stroke', isZero ? '#0f172a' : (isInteger ? '#475569' : '#94a3b8'));
+            tick.setAttribute('stroke-width', isZero ? '3.5' : (isInteger ? '2' : '1'));
+            gridLayer.appendChild(tick);
+
+            if (isInteger) {
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', x);
+                label.setAttribute('y', axisY + 32);
+                label.setAttribute('text-anchor', 'middle');
+                label.setAttribute('font-size', isZero ? '16' : '13');
+                label.setAttribute('font-weight', isZero ? '800' : '600');
+                label.setAttribute('fill', isZero ? '#0f172a' : '#475569');
+                label.textContent = v < 0 ? '−' + Math.abs(v) : v;
+                gridLayer.appendChild(label);
+            }
+        }
+    }
+
+    // Crée une flèche SVG entre startVal et endVal à une hauteur y
+    function drawArrow(startVal, endVal, y, color, labelText, progress = 1) {
+        if (startVal === endVal) return;
+
+        const currentEndVal = startVal + (endVal - startVal) * progress;
+        const x1 = valToX(startVal);
+        const x2 = valToX(currentEndVal);
+
+        const isPos = endVal > startVal;
+        const marker = isPos ? 'url(#arrowGreen)' : 'url(#arrowRed)';
+
+        // Ligne verticale pointillée de repère au départ
+        const dropStart = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        dropStart.setAttribute('x1', x1);
+        dropStart.setAttribute('y1', y);
+        dropStart.setAttribute('x2', x1);
+        dropStart.setAttribute('y2', axisY);
+        dropStart.setAttribute('stroke', color);
+        dropStart.setAttribute('stroke-width', '1.5');
+        dropStart.setAttribute('stroke-dasharray', '4,4');
+        arrowsLayer.appendChild(dropStart);
+
+        // Flèche horizontale
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        arrow.setAttribute('x1', x1);
+        arrow.setAttribute('y1', y);
+        arrow.setAttribute('x2', x2);
+        arrow.setAttribute('y2', y);
+        arrow.setAttribute('stroke', color);
+        arrow.setAttribute('stroke-width', '4');
+        if (progress > 0.1) {
+            arrow.setAttribute('marker-end', marker);
+        }
+        arrowsLayer.appendChild(arrow);
+
+        // Étiquette au-dessus de la flèche
+        if (progress > 0.3) {
+            const midX = (x1 + x2) / 2;
+            const badgeWidth = 64;
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', midX - badgeWidth / 2);
+            rect.setAttribute('y', y - 30);
+            rect.setAttribute('width', badgeWidth);
+            rect.setAttribute('height', 22);
+            rect.setAttribute('rx', 6);
+            rect.setAttribute('fill', color);
+            arrowsLayer.appendChild(rect);
+
+            const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            txt.setAttribute('x', midX);
+            txt.setAttribute('y', y - 15);
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('fill', 'white');
+            txt.setAttribute('font-size', '13');
+            txt.setAttribute('font-weight', 'bold');
+            txt.textContent = labelText;
+            arrowsLayer.appendChild(txt);
+        }
+    }
+
+    // Dessine le curseur mobile sur la droite
+    function drawMarker(val, color = '#3b82f6', isFinal = false) {
+        markerLayer.innerHTML = '';
+        const x = valToX(val);
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', axisY);
+        circle.setAttribute('r', isFinal ? '9' : '7');
+        circle.setAttribute('fill', color);
+        circle.setAttribute('stroke', 'white');
+        circle.setAttribute('stroke-width', '2.5');
+        markerLayer.appendChild(circle);
+
+        if (isFinal) {
+            const badge = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            badge.setAttribute('x', x - 34);
+            badge.setAttribute('y', axisY + 42);
+            badge.setAttribute('width', 68);
+            badge.setAttribute('height', 24);
+            badge.setAttribute('rx', 6);
+            badge.setAttribute('fill', '#8b5cf6');
+            markerLayer.appendChild(badge);
+
+            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.setAttribute('x', x);
+            label.setAttribute('y', axisY + 58);
+            label.setAttribute('text-anchor', 'middle');
+            label.setAttribute('fill', 'white');
+            label.setAttribute('font-size', '13');
+            label.setAttribute('font-weight', 'bold');
+            label.textContent = formatNum(val, true);
+            markerLayer.appendChild(label);
+        }
+    }
+
+    // Animation principale en 3 étapes
+    function startAnimation() {
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+        const a = parseFloat(inputA.value) || 0;
+        const b = parseFloat(inputB.value) || 0;
+        const sum = Math.round((a + b) * 100) / 100;
+
+        updateBoxStyles();
+        computeScale(a, b);
+        drawNumberLine();
+        arrowsLayer.innerHTML = '';
+        resultDisplay.textContent = '...';
+
+        const colorA = a >= 0 ? '#10b981' : '#ef4444';
+        const colorB = b >= 0 ? '#10b981' : '#ef4444';
+
+        let startTime = null;
+        const step1Duration = 1200; // ms
+        const pauseDuration = 500;
+        const step2Duration = 1400;
+
+        function animate(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const elapsed = timestamp - startTime;
+
+            arrowsLayer.innerHTML = '';
+
+            // ÉTAPE 1 : Placement du premier nombre depuis 0
+            if (elapsed <= step1Duration) {
+                const progress = Math.min(1, elapsed / step1Duration);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const currentVal = a * ease;
+
+                stepBadge.textContent = 'Étape 1 / 3 : Départ';
+                stepBadge.style.background = colorA;
+                explanationText.innerHTML = `On part de <strong>0</strong> et on se place sur le premier nombre : <strong>${formatNum(a, true)}</strong> (${a >= 0 ? 'vers la droite' : 'vers la gauche'}).`;
+
+                drawArrow(0, a, 125, colorA, formatNum(a, true), ease);
+                drawMarker(currentVal, colorA, false);
+                animationFrameId = requestAnimationFrame(animate);
+            }
+            // PAUSE INTERMÉDIAIRE
+            else if (elapsed <= step1Duration + pauseDuration) {
+                drawArrow(0, a, 125, colorA, formatNum(a, true), 1);
+                drawMarker(a, colorA, false);
+                animationFrameId = requestAnimationFrame(animate);
+            }
+            // ÉTAPE 2 : Ajout du second nombre depuis A
+            else if (elapsed <= step1Duration + pauseDuration + step2Duration) {
+                const step2Elapsed = elapsed - (step1Duration + pauseDuration);
+                const progress = Math.min(1, step2Elapsed / step2Duration);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const currentVal = a + b * ease;
+
+                stepBadge.textContent = 'Étape 2 / 3 : Déplacement';
+                stepBadge.style.background = colorB;
+                const dirText = b > 0 ? `avance de <strong>${formatNum(Math.abs(b))}</strong> vers la droite` : (b < 0 ? `recule de <strong>${formatNum(Math.abs(b))}</strong> vers la gauche` : `ne bouge pas`);
+                explanationText.innerHTML = `Depuis <strong>${formatNum(a, true)}</strong>, on ajoute <strong>${formatNum(b, true)}</strong> : on ${dirText}.`;
+
+                drawArrow(0, a, 125, colorA, formatNum(a, true), 1);
+                drawArrow(a, sum, 70, colorB, formatNum(b, true), ease);
+                drawMarker(currentVal, colorB, false);
+                animationFrameId = requestAnimationFrame(animate);
+            }
+            // ÉTAPE 3 : Résultat final et règle appliquée
+            else {
+                drawArrow(0, a, 125, colorA, formatNum(a, true), 1);
+                drawArrow(a, sum, 70, colorB, formatNum(b, true), 1);
+                drawMarker(sum, '#8b5cf6', true);
+
+                // Ligne verticale d'arrivée
+                const endX = valToX(sum);
+                const dropEnd = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                dropEnd.setAttribute('x1', endX);
+                dropEnd.setAttribute('y1', 70);
+                dropEnd.setAttribute('x2', endX);
+                dropEnd.setAttribute('y2', axisY);
+                dropEnd.setAttribute('stroke', '#8b5cf6');
+                dropEnd.setAttribute('stroke-width', '2');
+                dropEnd.setAttribute('stroke-dasharray', '4,4');
+                arrowsLayer.appendChild(dropEnd);
+
+                resultDisplay.textContent = formatNum(sum, true);
+                stepBadge.textContent = 'Étape 3 / 3 : Résultat';
+                stepBadge.style.background = '#8b5cf6';
+
+                explanationText.innerHTML = `On arrive sur <strong>${formatNum(sum, true)}</strong> ! Donc <strong>(${formatNum(a, true)}) + (${formatNum(b, true)}) = ${formatNum(sum, true)}</strong>.`;
+                updatePedagogicalRule(a, b, sum);
+            }
+        }
+
+        animationFrameId = requestAnimationFrame(animate);
+    }
+
+    // Affiche l'explication théorique exacte du cas en cours
+    function updatePedagogicalRule(a, b, sum) {
+        const absA = Math.abs(a);
+        const absB = Math.abs(b);
+
+        if (a === 0 || b === 0) {
+            ruleSummary.innerHTML = `<strong>Cas particulier :</strong> Ajouter 0 ne change pas le nombre. Le résultat est <strong>${formatNum(sum, true)}</strong>.`;
+        } else if ((a > 0 && b > 0) || (a < 0 && b < 0)) {
+            const signWord = a > 0 ? 'positifs (+)' : 'négatifs (−)';
+            ruleSummary.innerHTML = `<strong>Règle appliquée (Même signe) :</strong> Les deux nombres sont ${signWord}. On garde le signe commun <strong>(${a > 0 ? '+' : '−'})</strong> et on additionne les distances à zéro : <strong>${formatNum(absA)} + ${formatNum(absB)} = ${formatNum(Math.abs(sum))}</strong>. Résultat : <strong>${formatNum(sum, true)}</strong>.`;
+        } else {
+            const bigger = absA >= absB ? a : b;
+            const biggerSign = sum === 0 ? 'aucun signe (0)' : (bigger > 0 ? 'positif (+)' : 'négatif (−)');
+            ruleSummary.innerHTML = `<strong>Règle appliquée (Signes contraires) :</strong> La plus grande distance à zéro est <strong>${formatNum(Math.max(absA, absB))}</strong> (nombre ${biggerSign}). On soustrait les distances à zéro : <strong>${formatNum(Math.max(absA, absB))} − ${formatNum(Math.min(absA, absB))} = ${formatNum(Math.abs(sum))}</strong>. Résultat : <strong>${formatNum(sum, true)}</strong>.`;
+        }
+    }
+
+    function setExample(a, b) {
+        inputA.value = a;
+        inputB.value = b;
+        startAnimation();
+    }
+
+    // Fonctions du mode défi
+    function generateChallenge() {
+        const randA = (Math.floor(Math.random() * 17) - 8) + (Math.random() > 0.5 ? 0.5 : 0);
+        const randB = (Math.floor(Math.random() * 17) - 8) + (Math.random() > 0.5 ? 0.5 : 0);
+        inputA.value = randA;
+        inputB.value = randB;
+        updateBoxStyles();
+        computeScale(randA, randB);
+        drawNumberLine();
+        arrowsLayer.innerHTML = '';
+        markerLayer.innerHTML = '';
+        resultDisplay.textContent = '?';
+        document.getElementById('quizAnswer').value = '';
+        stepBadge.textContent = 'Défi en cours';
+        stepBadge.style.background = '#f59e0b';
+        explanationText.innerHTML = `Calcule de tête <strong>(${formatNum(randA, true)}) + (${formatNum(randB, true)})</strong>, écris ta réponse dans la case en bas à droite et clique sur <strong>Vérifier</strong> !`;
+    }
+
+    function checkChallenge() {
+        const userAns = parseFloat(document.getElementById('quizAnswer').value);
+        const a = parseFloat(inputA.value) || 0;
+        const b = parseFloat(inputB.value) || 0;
+        const correctSum = Math.round((a + b) * 100) / 100;
+
+        if (isNaN(userAns)) {
+            alert('Entre un nombre décimal pour vérifier ta réponse !');
+            return;
+        }
+
+        startAnimation();
+        setTimeout(() => {
+            if (Math.abs(userAns - correctSum) < 0.001) {
+                explanationText.innerHTML = `🎉 <strong>Bravo !</strong> Ta réponse <strong>${formatNum(userAns, true)}</strong> est exacte ! ` + explanationText.innerHTML;
+            } else {
+                explanationText.innerHTML = `❌ <strong>Pas tout à fait !</strong> Tu avais proposé <strong>${formatNum(userAns, true)}</strong>, mais la bonne réponse est <strong>${formatNum(correctSum, true)}</strong>. Regarde les flèches ci-dessus pour voir pourquoi !`;
+            }
+        }, 3200);
+    }
+
+    // Initialisation au chargement
+    inputA.addEventListener('change', () => { updateBoxStyles(); resultDisplay.textContent = '?'; });
+    inputB.addEventListener('change', () => { updateBoxStyles(); resultDisplay.textContent = '?'; });
+
+    updateBoxStyles();
+    computeScale(-3.5, 6);
+    drawNumberLine();
+    setTimeout(startAnimation, 400);
+</script>
+
+</body>
+</html>
